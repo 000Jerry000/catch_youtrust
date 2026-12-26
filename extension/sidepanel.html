@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YOUTRUST Company Exporter</title>
+  <link rel="stylesheet" href="sidepanel.css">
+  <script type="module" src="sidepanel.js"></script>
+</head>
+<body>
+  <h1>YOUTRUST Company Exporter</h1>
+
+  <section>
+    <h2>Single company</h2>
+    <form id="single-form">
+      <label for="single-url">Company page URL</label>
+      <input id="single-url" type="text" placeholder="https://youtrust.jp/companies/evem" autocomplete="off" spellcheck="false">
+      <div class="buttons">
+        <button id="single-run" type="submit" class="primary">Extract</button>
+        <button id="single-export" type="button">Export CSV</button>
+        <button id="single-clear" type="button" class="quiet">Clear</button>
+      </div>
+    </form>
+    <p id="single-status" class="status" role="status"></p>
+    <dl id="single-result" hidden></dl>
+  </section>
+
+  <section>
+    <h2>All companies</h2>
+    <p class="hint">Scrolls the company list to the end, then visits every company page. Keep this panel open while it runs.</p>
+    <div class="options">
+      <label>Tabs at once
+        <select id="parallel"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+      </label>
+      <label>Limit
+        <input id="limit" type="number" min="1" step="1" placeholder="All">
+      </label>
+    </div>
+    <div class="buttons">
+      <button id="bulk-run" type="button" class="primary">Start</button>
+      <button id="bulk-stop" type="button" hidden>Stop</button>
+      <button id="bulk-export" type="button">Export CSV</button>
+      <button id="bulk-clear" type="button" class="quiet">Clear</button>
+    </div>
+    <progress id="bulk-progress" max="1" value="0" hidden></progress>
+    <p id="bulk-status" class="status" role="status"></p>
+    <dl id="bulk-counts" class="counts">
+      <div><dt>Links</dt><dd id="count-links">0</dd></div>
+      <div><dt>Extracted</dt><dd id="count-rows">0</dd></div>
+      <div><dt>Failed</dt><dd id="count-failed">0</dd></div>
+    </dl>
+    <details id="failed-box" hidden>
+      <summary>Failed pages</summary>
+      <ul id="failed-list"></ul>
+    </details>
+    <ul id="recent" class="recent"></ul>
+  </section>
+</body>
+</html>
