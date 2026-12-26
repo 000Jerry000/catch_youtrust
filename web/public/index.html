@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Company Directory</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <!-- Login, and creating the first administrator -->
+  <main id="gate" hidden>
+    <form id="gate-form">
+      <h1 id="gate-title"></h1>
+      <p id="gate-hint"></p>
+      <label>Username <input name="username" autocomplete="username" required autofocus></label>
+      <label>Password <input name="password" type="password" required></label>
+      <label id="gate-repeat">Repeat password <input name="repeat" type="password" autocomplete="new-password"></label>
+      <p class="error" role="alert"></p>
+      <button class="primary" type="submit"></button>
+    </form>
+  </main>
+
+  <div id="directory" hidden>
+    <header>
+      <h1>Company Directory</h1>
+      <input id="q" type="search" placeholder="Search name, title, representative, address" aria-label="Search companies" autocomplete="off">
+      <nav>
+        <span id="who"></span>
+        <button id="open-admin" type="button">Admin</button>
+        <button id="open-password" type="button">Password</button>
+        <button id="logout" type="button">Log out</button>
+      </nav>
+    </header>
+    <div class="layout">
+      <aside id="filters" aria-label="Filters">
+        <div class="filters-head">
+          <h2>Filters</h2>
+          <button id="reset" type="button">Reset all</button>
+          <button id="close-filters" type="button">Show results</button>
+        </div>
+        <div id="filter-groups"></div>
+      </aside>
+      <main>
+        <div class="toolbar">
+          <p id="count" role="status"></p>
+          <button id="open-filters" type="button">Filters</button>
+          <label>Sort by <select id="sort"></select></label>
+        </div>
+        <ul id="chips" aria-label="Active filters"></ul>
+        <ul id="cards"></ul>
+        <p id="empty" hidden></p>
+        <div id="more"></div>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="admin" aria-labelledby="admin-title">
+    <div class="dialog-head"><h2 id="admin-title">Administration</h2><button type="button" data-close>Close</button></div>
+    <h3>Accounts</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Username</th><th>Role</th><th>Created</th><th><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody id="users"></tbody>
+      </table>
+    </div>
+    <p id="users-message" role="status"></p>
+    <form id="create-user">
+      <h3>Create account</h3>
+      <div class="row">
+        <label>Username <input name="username" autocomplete="off" required></label>
+        <label>Password <input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+        <label>Role <select name="role"><option value="user">User</option><option value="admin">Administrator</option></select></label>
+        <button class="primary" type="submit">Create</button>
+      </div>
+      <p class="hint">Users can browse and filter. Administrators can also manage accounts and company data.</p>
+    </form>
+    <form id="import">
+      <h3>Company data</h3>
+      <p id="data-info" class="hint"></p>
+      <div class="row">
+        <label>CSV file from the extension <input name="file" type="file" accept=".csv,text/csv" required></label>
+        <button type="submit">Replace data</button>
+      </div>
+      <p id="import-message" role="status"></p>
+    </form>
+  </dialog>
+
+  <dialog id="password" aria-labelledby="password-title">
+    <div class="dialog-head"><h2 id="password-title">Change password</h2><button type="button" data-close>Close</button></div>
+    <form id="password-form">
+      <label>Current password <input name="current" type="password" autocomplete="current-password" required></label>
+      <label>New password <input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label>Repeat new password <input name="repeat" type="password" autocomplete="new-password" required></label>
+      <p class="message" role="status"></p>
+      <button class="primary" type="submit">Change password</button>
+    </form>
+  </dialog>
+</body>
+</html>
