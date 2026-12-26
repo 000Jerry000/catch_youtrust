@@ -3,6 +3,8 @@ import { StoppedError, WorkTab, closeLeftoverTabs, collectLinks, extractAll, ext
 
 const $ = (id) => document.getElementById(id);
 
+const DATA_VERSION = 2; // format of the saved results
+
 const emptyBulk = () => ({ links: [], linksComplete: false, total: null, rows: {}, failed: {} });
 let single = []; // rows, newest last
 let bulk = emptyBulk(); // rows and failed are keyed by company URL
@@ -18,12 +20,19 @@ function save() {
 function flush() {
   clearTimeout(saveTimer);
   saveTimer = null;
-  return chrome.storage.local.set({ single, bulk });
+  return chrome.storage.local.set({ single, bulk, version: DATA_VERSION });
 }
 async function load() {
-  const saved = await chrome.storage.local.get(['single', 'bulk']);
+  const saved = await chrome.storage.local.get(['single', 'bulk', 'version']);
   single = saved.single ?? [];
   bulk = saved.bulk ?? emptyBulk();
+  if (saved.version !== DATA_VERSION) {
+    // Version 1.0.0 missed the 会社概要 section when logged in. Visit the affected companies again.
+    const overview = ['representative', 'employees', 'established', 'x', 'facebook', 'note', 'otherSocial'];
+    for (const [url, row] of Object.entries(bulk.rows)) {
+      if (overview.every((key) => !row[key])) delete bulk.rows[url];
+    }
+  }
 }
 
 // ---------- rendering ----------

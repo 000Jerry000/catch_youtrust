@@ -103,7 +103,6 @@ export async function closeLeftoverTabs() {
 async function loadCompany(tab, url, signal) {
   await tab.open(url, false);
   const deadline = Date.now() + PAGE_TIMEOUT_MS;
-  let readyAt = 0;
   while (Date.now() < deadline) {
     await sleep(250, signal);
     let page;
@@ -117,13 +116,9 @@ async function loadCompany(tab, url, signal) {
     if (page?.state === 'redirected') {
       throw new PermanentError(`Company page not available (redirected to ${page.path})`);
     }
-    if (page?.state === 'ready') {
-      readyAt ||= Date.now();
-      // The overview renders together with the header; allow a moment in case it lags behind.
-      if (page.hasOverview || Date.now() - readyAt > 2000) return { ...page.data, url };
-    }
+    if (page?.state === 'ready') return { ...page.data, url };
   }
-  throw new Error('Timed out waiting for the page to load');
+  throw new Error('Timed out waiting for the company details to appear');
 }
 
 export async function extractCompany(tab, url, signal) {

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "YOUTRUST Company Exporter",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Collects public company details from youtrust.jp and exports them as CSV.",
   "minimum_chrome_version": "116",
   "permissions": ["sidePanel", "scripting", "storage"],

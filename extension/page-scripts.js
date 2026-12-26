@@ -25,6 +25,7 @@ export function scrollStep(nudge) {
 /**
  * Reads the company page. Returns { state: 'loading' | 'redirected' | 'ready', ... }.
  * Fields the company has not filled in come back as ''.
+ * Logged-in and logged-out visitors get slightly different markup; this must work with both.
  */
 export function readCompany() {
   if (globalThis.__ytExporterStale) return { state: 'loading' };
@@ -33,29 +34,29 @@ export function readCompany() {
   const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
   const digits = (s) => s.replace(/[^\d]/g, '');
 
-  // Header block. The heading exists before the data arrives, the follower line does not.
+  // Header block. The heading exists before the data arrives, the follower count does not.
+  // When logged in, the count is a button and may share its row with "N人のつながりが所属".
   let header = null;
   let followerLine = null;
   for (const h1 of document.querySelectorAll('h1')) {
-    followerLine = [...h1.parentElement.children].find((el) => /^[\d,]*\s*フォロワー$/.test(text(el)));
+    followerLine = [...h1.parentElement.querySelectorAll('p')].find((p) => /^[\d,]*\s*フォロワー$/.test(text(p)));
     if (followerLine) {
       header = h1;
       break;
     }
   }
-  if (!header) return { state: 'loading' };
+  // 会社概要 (overview) section. It is an <h2> when logged out and an <h3> when logged in, and it is
+  // shown even if the company left everything empty, so if it is missing the page is not ready yet.
+  const heading = [...document.querySelectorAll('h1, h2, h3, h4, h5, h6')].find((h) => text(h) === '会社概要');
+  if (!header || !heading) return { state: 'loading' };
 
-  const block = header.parentElement;
   const next = header.nextElementSibling;
   const title = next && next.tagName === 'P' && next !== followerLine ? text(next) : '';
-  const headerLink = block.querySelector('a[href^="http"]');
-  const headerAddress = [...block.querySelectorAll('svg')].map((s) => text(s.nextElementSibling)).find(Boolean);
 
-  // 会社概要 (overview) section: label <p> followed by its value.
-  const heading = [...document.querySelectorAll('h2')].find((h) => text(h) === '会社概要');
-  const section = heading && heading.parentElement.parentElement;
+  // Each item is a label <p> followed by its value.
+  const section = heading.parentElement.parentElement;
   const valueOf = (label) => {
-    const p = section && [...section.querySelectorAll('p')].find((el) => text(el) === label && el.nextElementSibling);
+    const p = [...section.querySelectorAll('p')].find((el) => text(el) === label && el.nextElementSibling);
     return p ? p.nextElementSibling : null;
   };
 
@@ -68,17 +69,16 @@ export function readCompany() {
     else social.other.push(a.getAttribute('href'));
   }
 
-  const siteLink = valueOf('ホームページ') || headerLink;
-  const logo = [...document.querySelectorAll('img')].find((img) => img.src.includes('/logo_images/'));
+  // The logo sits beside the header block; other companies' logos can appear further down the page.
+  const logo = header.parentElement.parentElement.querySelector('img[src*="/logo_images/"]');
 
   return {
     state: 'ready',
-    hasOverview: Boolean(section),
     data: {
       name: text(header),
       title,
-      website: siteLink?.getAttribute('href') || '',
-      address: text(valueOf('所在地')) || headerAddress || '',
+      website: valueOf('ホームページ')?.getAttribute('href') || '',
+      address: text(valueOf('所在地')),
       followers: digits(text(followerLine)),
       representative: text(valueOf('代表者')),
       employees: digits(text(valueOf('従業員数'))),
