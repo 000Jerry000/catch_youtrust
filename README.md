@@ -1,6 +1,31 @@
 # catch_youtrust
 
-A Chrome extension that collects public company details from [youtrust.jp/companies](https://youtrust.jp/companies) and exports them as CSV. It runs in Chrome's side panel.
+Two parts:
+
+1. **Chrome extension** (`extension/`) – collects public company details from [youtrust.jp/companies](https://youtrust.jp/companies) and exports them as CSV. It runs in Chrome's side panel.
+2. **Company directory** (`web/`) – a local web page that shows the CSV as filterable cards, with login.
+
+# Company directory
+
+Needs Node.js 22.13 or later. There is nothing to install.
+
+```
+node web/server.js
+```
+
+Open <http://localhost:3000>. On the first start you create the administrator account. The page can only be reached from this computer. To use another port: `PORT=3001 node web/server.js`.
+
+**Accounts** – administrators open **Admin** to create accounts (user or administrator), change roles, reset passwords and delete accounts. Users can browse and filter only.
+
+**Data** – the page shows `database.csv` from the project folder. To update it, replace that file, or use **Admin → Replace data**, which keeps the previous file as `web/data/previous-companies.csv`. Set `CSV_FILE` to use a file elsewhere.
+
+**Filters** – search text, prefecture, Tokyo ward, employees, founding year, followers, company type, and which information is available. The filters are part of the page address, so a filtered view can be bookmarked. Addresses that start with a Tokyo ward are counted as 東京都.
+
+**Forgotten administrator password** – if no other administrator can reset it, stop the server and delete `web/data/accounts.db`. All accounts are removed and the first-start page appears again; company data is not affected.
+
+**Tests** – `cd web && npm test`
+
+# Chrome extension
 
 ## Install
 
