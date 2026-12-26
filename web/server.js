@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
@@ -181,14 +181,14 @@ export function createApp({ csvFile, dataDir }) {
   return server;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const port = Number(process.env.PORT) || 3000;
   const server = createApp({
     csvFile: path.resolve(process.env.CSV_FILE || path.join(here, '..', 'database.csv')),
     dataDir: path.join(here, 'data'),
   });
   server.on('error', (e) => {
-    console.error(e.code === 'EADDRINUSE' ? `Port ${port} is in use. Try: PORT=${port + 1} node web/server.js` : e.message);
+    console.error(e.code === 'EADDRINUSE' ? `Port ${port} is in use. The directory may already be running: http://localhost:${port}\nTo use another port, set the PORT environment variable.` : e.message);
     process.exit(1);
   });
   // Only reachable from this computer.

@@ -7,13 +7,13 @@ Two parts:
 
 # Company directory
 
-Needs Node.js 22.13 or later. There is nothing to install.
+Needs Node.js 22.13 or later; there is nothing else to install.
 
-```
-node web/server.js
-```
+- **Windows 11:** double-click `run-windows11.bat`. If Node.js is missing or too old, it offers to install it. Then it starts the server and opens the page. Close the window to stop it.
+- **Other Windows versions:** install Node.js, then double-click `run.bat`.
+- **Linux or macOS:** run `node web/server.js` in the project folder.
 
-Open <http://localhost:3000>. On the first start you create the administrator account. The page can only be reached from this computer. To use another port: `PORT=3001 node web/server.js`.
+The page is at <http://localhost:3000>. On the first start you create the administrator account. The page can only be reached from this computer. To use another port: `PORT=3001 node web/server.js`.
 
 **Accounts** – administrators open **Admin** to create accounts (user or administrator), change roles, reset passwords and delete accounts. Users can browse and filter only.
 
